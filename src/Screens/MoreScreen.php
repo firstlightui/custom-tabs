@@ -58,7 +58,11 @@ class MoreScreen extends NativeComponent
 
         // @phpstan-ignore argument.type (a package view namespace Larastan cannot resolve)
         return view('custom-tabs::more', [
-            'rows' => array_map(fn (string $id) => $tabs[$id], CustomTabs::arrangement($this->bar)->more),
+            // List Item speaks its headline but not its trailing text, so a badge joins the label.
+            'rows' => array_map(fn (string $id) => [
+                ...$tabs[$id],
+                'spoken' => $tabs[$id]['badge'] === '' ? $tabs[$id]['label'] : $tabs[$id]['label'].', '.$tabs[$id]['badge'],
+            ], CustomTabs::arrangement($this->bar)->more),
         ]);
     }
 }

@@ -49,7 +49,22 @@ class EditorScreen extends NativeComponent
     /** @param array{bar?: list<string>, more?: list<string>} $value */
     public function move(array $value): void
     {
-        $this->arrangement = CustomTabs::preview($this->bar, $value['bar'] ?? [], $value['more'] ?? [])->toArray();
+        $bar = $value['bar'] ?? [];
+        $more = $value['more'] ?? [];
+        $arrangement = CustomTabs::preview($this->bar, $bar, $more);
+
+        // Move to Tab bar adds a tab at the end of the bar, so in a full bar the rules would push
+        // that same tab back to More. Push out the last movable tab that was already there instead.
+        $refused = array_values(array_diff($bar, $this->arrangement['bar'], $arrangement->bar));
+        $locked = array_keys(array_filter(CustomTabs::tabs($this->bar), fn (array $tab) => $tab['locked']));
+        $kept = array_values(array_diff($arrangement->bar, $locked, $refused));
+        if ($refused !== [] && $kept !== []) {
+            $bar = array_values(array_diff($bar, $refused));
+            array_splice($bar, (int) array_search(end($kept), $bar, true), 0, $refused);
+            $arrangement = CustomTabs::preview($this->bar, $bar, $more);
+        }
+
+        $this->arrangement = $arrangement->toArray();
     }
 
     public function done(): void

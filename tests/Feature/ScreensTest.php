@@ -39,7 +39,9 @@ it('lists the tabs in More in the saved order, with badges, and opens them', fun
     $rows = nodesOfType($more->tree(), 'firstlight.list-item');
 
     expect(array_map(fn (array $row) => $row['props']['headline'], $rows))->toBe(['Files', 'Inbox', 'People'])
-        ->and($rows[1]['props']['trailing_value'] ?? null)->toBe('3');
+        ->and($rows[1]['props']['trailing_value'] ?? null)->toBe('3')
+        ->and($rows[1]['props']['a11y_label'] ?? null)->toBe('Inbox, 3')
+        ->and($rows[0]['props']['a11y_label'] ?? null)->toBe('Files');
 
     $more->call('open', 'inbox')->assertNavigatedTo('/inbox');
 });
@@ -59,6 +61,12 @@ it('opens the editor with the current arrangement and the bar rules applied to e
 
     expect($editor->get('arrangement'))->toBe(['bar' => ['home', 'files', 'inbox'], 'more' => ['reports', 'people']])
         ->and(app(TabPreferenceStore::class)->get('main'))->toBeNull();
+
+    // Move to Tab bar, the VoiceOver and TalkBack action, adds People at the end of the full bar.
+    // People stays and the last tab already there, Inbox, goes to More instead.
+    $editor->call('move', ['bar' => ['home', 'files', 'inbox', 'people'], 'more' => ['reports']]);
+
+    expect($editor->get('arrangement'))->toBe(['bar' => ['home', 'files', 'people'], 'more' => ['inbox', 'reports']]);
 });
 
 it('saves on Done, so the real bar changes only then', function () {

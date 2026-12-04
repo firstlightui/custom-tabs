@@ -6,6 +6,7 @@
                     :headline="$row['label']"
                     :leading-icon="$row['icon']"
                     :trailing-text="$row['badge']"
+                    :a11y-label="$row['spoken']"
                     navigates
                     @press="open('{{ $row['id'] }}')"
                 />
@@ -13,6 +14,7 @@
                 <firstlight:list-item
                     :headline="$row['label']"
                     :trailing-text="$row['badge']"
+                    :a11y-label="$row['spoken']"
                     navigates
                     @press="open('{{ $row['id'] }}')"
                 />
